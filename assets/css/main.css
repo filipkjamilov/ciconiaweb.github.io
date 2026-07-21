@@ -194,7 +194,7 @@ p { margin: 0 0 1em; color: var(--color-ink-soft); }
 	width: 24px;
 	height: 2px;
 	background: var(--color-white);
-	transition: background-color 0.3s ease;
+	transition: background-color 0.3s ease, transform 0.3s ease, opacity 0.3s ease;
 }
 #site-header.is-scrolled .menu-toggle span { background: var(--color-primary-dark); }
 
@@ -607,17 +607,24 @@ p { margin: 0 0 1em; color: var(--color-ink-soft); }
 }
 
 @media (max-width: 700px) {
-	#site-header nav { position: fixed; inset: 0 0 0 auto; width: min(78vw, 340px); background: var(--color-bg); box-shadow: -10px 0 40px rgba(0,0,0,0.2); padding: 7em 2.2em 2em; transform: translateX(100%); transition: transform 0.35s ease; }
+	#site-header nav { position: fixed; top: 0; right: 0; bottom: 0; left: auto; height: 100vh; height: 100dvh; width: min(78vw, 340px); overflow-y: auto; background: var(--color-bg); box-shadow: -10px 0 40px rgba(0,0,0,0.2); padding: 7em 2.2em 2em; transform: translateX(100%); transition: transform 0.35s ease; z-index: 30; }
 	#site-header nav.is-open { transform: translateX(0); }
 	#site-header nav ul { flex-direction: column; align-items: flex-start; gap: 1.6em; }
 	#site-header nav a:not(.btn) { color: var(--color-primary-dark); }
-	.menu-toggle { display: flex; }
+	#site-header nav .btn-outline { border-color: var(--color-primary-dark); color: var(--color-primary-dark); }
+	#site-header nav .btn-outline:hover { background: var(--color-primary-dark); color: var(--color-white); }
+	.menu-toggle { display: flex; position: relative; z-index: 40; }
 	.menu-toggle span { background: var(--color-white); }
 	#site-header.is-scrolled .menu-toggle span,
 	#site-header nav.is-open ~ .menu-toggle span { background: var(--color-primary-dark); }
+	#site-header nav.is-open ~ .menu-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+	#site-header nav.is-open ~ .menu-toggle span:nth-child(2) { opacity: 0; }
+	#site-header nav.is-open ~ .menu-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 	#hero { padding-top: 7em; padding-bottom: 8em; }
 	#booking { margin-top: -4.5em; }
 	.booking-card { grid-template-columns: 1fr; padding: 1.8em; }
+	.results-row { flex-direction: column; }
+	.results-row .btn { white-space: normal; text-align: center; }
 	.feature-grid { grid-template-columns: 1fr; }
 	.gallery-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 160px; }
 	.section { padding: 4.5em 0; }
