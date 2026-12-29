@@ -44,8 +44,9 @@ no gaps, one folder per section:
   photos without breaking the About page again (see incident below).
 
 **`galery.html` auto-detects photo count per folder** — `assets/js/site.js`
-(`populateFolderGrid`) probes `pic1.jpg` up through a cap (currently 80) in parallel and
-just renders whatever loads. Adding/removing photos in these folders (keeping sequential
+(`findFolderPhotos`) checks `pic1.jpg, pic2.jpg, ...` with HEAD requests in batches of 4
+and stops at the first batch where all 4 are missing (so photos after a larger gap won't
+show); the photos themselves lazy-load. A few 404s per folder in the console are expected. Adding/removing photos in these folders (keeping sequential
 `picN.jpg` naming) needs zero code changes for the gallery page.
 
 **`index.html` and `aboutUs.html` do NOT auto-detect** — they hardcode specific
@@ -122,6 +123,9 @@ remove that.
 - `images/logo-full.svg` — the complete real lockup (stork + "CICONIA apartments"
   wordmark), used in a white card in the footer. Do not regenerate/invent either of
   these — they came from the owner's real brand files on their external drive.
+- `images/2devs-logo.svg` — logo of 2devs, who made the site, used in the footer credit on
+  all three pages. Copied from `packages/brand/logo/logo-on-dark.svg` in the 2devs repo.
+  Links to https://www.2devs.mk (due online early January 2027).
 
 ## Open items / things the owner may ask about next
 

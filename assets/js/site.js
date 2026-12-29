@@ -79,51 +79,61 @@
 
 		if (staticGrid) wireGrid(staticGrid, lightbox);
 
-		folderGrids.forEach(function (grid) {
-			populateFolderGrid(grid).then(function () {
+		// Render every grid in one go once all folders are counted: if grids filled in one
+		// by one, the still-empty page would put them all near the viewport and the browser
+		// would download every "lazy" photo immediately.
+		Promise.all(folderGrids.map(function (grid) {
+			return findFolderPhotos(grid.getAttribute('data-gallery-folder'));
+		})).then(function (photoSets) {
+			folderGrids.forEach(function (grid, i) {
+				renderFolderGrid(grid, photoSets[i]);
 				wireGrid(grid, lightbox);
 			});
 		});
 	}
 
-	// Static galleries list every photo up front (pic1.jpg, pic2.jpg, ...) with no
-	// manifest file, so each folder's grid probes sequential filenames and keeps
-	// whichever load — new photos just need to follow the same naming, no code change.
-	function populateFolderGrid(grid) {
-		var folder = grid.getAttribute('data-gallery-folder');
-		var CAP = 80;
-		var checks = [];
+	// There is no photo manifest, so each folder is probed for pic1.jpg, pic2.jpg, ...
+	// in small batches until a whole batch is missing — new photos just need to follow
+	// the same naming, no code change. HEAD requests check existence without downloading.
+	function findFolderPhotos(folder) {
+		var BATCH = 4;
+		var found = [];
 
-		for (var i = 1; i <= CAP; i++) {
-			checks.push(probeImage('images/galery/' + folder + '/pic' + i + '.jpg').then(function (index, ok) {
-				return ok ? index : null;
-			}.bind(null, i)));
+		function probeBatch(start) {
+			var checks = [];
+			for (var i = start; i < start + BATCH; i++) {
+				checks.push(photoExists('images/galery/' + folder + '/pic' + i + '.jpg'));
+			}
+			return Promise.all(checks).then(function (results) {
+				var hits = results.filter(Boolean);
+				if (!hits.length) return found;
+				found = found.concat(hits);
+				return probeBatch(start + BATCH);
+			});
 		}
 
-		return Promise.all(checks).then(function (results) {
-			var indices = results.filter(function (v) { return v !== null; }).sort(function (a, b) { return a - b; });
-
-			indices.forEach(function (index, pos) {
-				var item = document.createElement('div');
-				item.className = 'gallery-item' + (pos % 5 === 4 ? ' g-tall' : '');
-
-				var img = document.createElement('img');
-				img.src = 'images/galery/' + folder + '/pic' + index + '.jpg';
-				img.alt = '';
-				img.loading = 'lazy';
-
-				item.appendChild(img);
-				grid.appendChild(item);
-			});
-		});
+		return probeBatch(1);
 	}
 
-	function probeImage(src) {
-		return new Promise(function (resolve) {
-			var img = new Image();
-			img.onload = function () { resolve(true); };
-			img.onerror = function () { resolve(false); };
+	// Resolves to the photo's path, or null if it doesn't exist.
+	function photoExists(src) {
+		return fetch(src, { method: 'HEAD' }).then(function (res) {
+			return res.ok ? src : null;
+		}, function () { return null; });
+	}
+
+	function renderFolderGrid(grid, photos) {
+		photos.forEach(function (src, pos) {
+			var item = document.createElement('div');
+			item.className = 'gallery-item' + (pos % 5 === 4 ? ' g-tall' : '');
+
+			var img = document.createElement('img');
+			img.alt = '';
+			img.loading = 'lazy'; // must be set before src to take effect
 			img.src = src;
+
+			item.appendChild(img);
+			grid.appendChild(item);
 		});
 	}
 
